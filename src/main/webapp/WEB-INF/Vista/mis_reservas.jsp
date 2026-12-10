@@ -21,19 +21,26 @@
     private static String badge(String estadoVisible) {
         if ("Próxima".equals(estadoVisible)) return "bg-primary";
         if ("En curso".equals(estadoVisible)) return "bg-success";
-        if ("Finalizada".equals(estadoVisible)) return "bg-dark";
-        return "bg-secondary"; // Cancelada
+        if ("Finalizada".equals(estadoVisible)) return "bg-secondary";
+        return "bg-danger"; // Cancelada
     }
 %>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mis Reservas</title>
+    <title>Mis Reservas - Resort Grand Line</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="<%= request.getContextPath() %>/css/onepiece.css" rel="stylesheet">
 </head>
-<body class="bg-light">
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-op">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-op-gold" href="<%= request.getContextPath() %>/index.jsp">RESORT GRAND LINE</a>
+    </div>
+</nav>
 
 <%
     String ok = (String) request.getAttribute("ok");
@@ -45,12 +52,12 @@
 <div class="container py-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 class="text-primary fw-bold mb-0">Mis Reservas</h2>
-            <p class="text-muted mb-0">Consulte el estado de sus reservas o cancele las próximas</p>
+            <h2 class="fw-bold mb-0">Mis Reservas</h2>
+            <p class="text-op-muted mb-0">Consulte el estado de sus reservas o cancele las próximas</p>
         </div>
         <div>
-            <a href="ReservaServlet" class="btn btn-success me-2">Nueva reserva</a>
-            <a href="index.jsp" class="btn btn-outline-secondary">Volver al Menú</a>
+            <a href="ReservaServlet" class="btn btn-op-gold me-2">Nueva reserva</a>
+            <a href="<%= request.getContextPath() %>/index.jsp" class="btn btn-outline-op">Volver al Menú</a>
         </div>
     </div>
 
@@ -62,17 +69,21 @@
     <% } %>
 
     <% if (reservas != null) { %>
-    <div class="card shadow-sm border-0">
+    <div class="card card-op-static">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Historial de Reservas</h5>
+            <a href="MisReservasServlet" class="btn btn-sm btn-outline-op">Refrescar</a>
+        </div>
         <div class="card-body p-0">
             <% if (reservas.isEmpty()) { %>
-                <div class="text-center text-muted py-5">
+                <div class="text-center text-op-muted py-5">
                     Todavía no realizó ninguna reserva.
-                    <div class="mt-3"><a href="ReservaServlet" class="btn btn-primary">Reservar ahora</a></div>
+                    <div class="mt-3"><a href="ReservaServlet" class="btn btn-op-gold">Reservar ahora</a></div>
                 </div>
             <% } else { %>
                 <div class="table-responsive">
-                    <table class="table table-striped table-hover mb-0 align-middle">
-                        <thead class="table-secondary">
+                    <table class="table table-op table-striped table-hover mb-0 align-middle">
+                        <thead>
                             <tr>
                                 <th>N°</th>
                                 <th>Habitación</th>
@@ -92,10 +103,10 @@
                                     String estado = Reservas.estadoVisible(r, hoy);
                             %>
                                 <tr>
-                                    <td class="fw-bold"><%= r.getIdReserva() %></td>
+                                    <td class="fw-bold text-op-gold"><%= r.getIdReserva() %></td>
                                     <td>
                                         <%= esc(hab.getNum()) %> &middot; Piso <%= hab.getPiso() %>
-                                        <div class="small text-muted"><%= esc(th.getNomb()) %> (<%= th.getCapacidad() %> pax)</div>
+                                        <div class="small text-op-muted"><%= esc(th.getNomb()) %> (<%= th.getCapacidad() %> pax)</div>
                                     </td>
                                     <td><%= r.getFechaEntrada().format(FECHA) %></td>
                                     <td><%= r.getFechaSalida().format(FECHA) %></td>

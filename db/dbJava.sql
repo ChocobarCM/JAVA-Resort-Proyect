@@ -1,5 +1,5 @@
 -- =========================================================
--- BORRAR BASE DE DATOS ANTERIOR (Para empezar limpio,unico listadoque se debe usar)
+-- BORRAR BASE DE DATOS ANTERIOR (Para empezar limpio,unico listado que se debe usar)
 -- =========================================================
 DROP DATABASE IF EXISTS java_resort;
 
@@ -91,8 +91,11 @@ CREATE TABLE Reserva (
     CONSTRAINT PK_Reserva PRIMARY KEY (idReserva),
     CONSTRAINT FK_Reserva_Usuario FOREIGN KEY (idUsuario) REFERENCES usuario(idPersona) ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT FK_Reserva_Habitacion FOREIGN KEY (idHab) REFERENCES Habitacion(idHab) ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT CHK_Reserva_Fechas CHECK (fechaSalida > fechaEntrada)
-); 
+    CONSTRAINT CHK_Reserva_Fechas CHECK (fechaSalida > fechaEntrada),
+
+    -- acelera la busqueda de habitaciones disponibles por rango de fechas
+    INDEX IDX_Reserva_Hab_Fechas (idHab, fechaEntrada, fechaSalida)
+);
 -- ¡Acá estaba el error! Faltaba cerrar con );
 
 -- =========================================================
@@ -109,10 +112,6 @@ SELECT idPersona,
        'ACTIVO'
 FROM persona
 WHERE dni = 11111111;
-
-    -- acelera la busqueda de habitaciones disponibles por rango de fechas
-    INDEX IDX_Reserva_Hab_Fechas (idHab, fechaEntrada, fechaSalida)
-);
 
 -- =========================================================
 -- TABLA IMAGEN_HABITACION (varias imagenes por habitacion)

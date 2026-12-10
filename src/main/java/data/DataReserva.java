@@ -52,6 +52,24 @@ public class DataReserva {
 			"WHERE idReserva = ? AND idUsuario = ? " +
 			"AND estado = '" + ESTADO_CONFIRMADA + "' AND fechaEntrada > ?";
 
+	/**
+	 * Reservas vigentes para el administrador: CONFIRMADAS cuya salida es posterior a "hoy"
+	 * (las que todavía no empezaron y las que están en curso), con los datos del huésped.
+	 * La que entra antes va primero. Parámetro: 1) hoy.
+	 * Para listar SOLO las que todavía no empezaron, cambiar "r.fechaSalida > ?" por "r.fechaEntrada > ?".
+	 */
+	private static final String SQL_VIGENTES =
+			"SELECT r.idReserva, r.idUsuario, r.fechaEntrada, r.fechaSalida, r.estado, r.precioTotal, " +
+			"h.idHab, h.num, h.piso, h.estado AS estadoHab, " +
+			"t.idTipoHab, t.nomb, t.descripcion, t.capacidad, t.precioNoche, " +
+			"p.dni AS dniHuesped, p.nombre AS nombreHuesped, p.apellido AS apellidoHuesped, p.email AS emailHuesped " +
+			"FROM Reserva r " +
+			"INNER JOIN Habitacion h ON r.idHab = h.idHab " +
+			"INNER JOIN Tipo_Habitacion t ON h.idTipoHab = t.idTipoHab " +
+			"INNER JOIN persona p ON r.idUsuario = p.idPersona " +
+			"WHERE r.estado = '" + ESTADO_CONFIRMADA + "' AND r.fechaSalida > ? " +
+			"ORDER BY r.fechaEntrada, r.idReserva";
+
 	/** Habitaciones libres durante todo el rango [entrada, salida), de la más barata a la más cara. */
 	public LinkedList<Habitacion> getDisponibles(LocalDate entrada, LocalDate salida) throws SQLException {
 		LinkedList<Habitacion> lista = new LinkedList<>();
@@ -226,6 +244,33 @@ public class DataReserva {
 		} finally {
 			DbConnector.getInstancia().releaseConn();
 		}
+	}
+
+	/** Reservas vigentes (próximas y en curso) de TODOS los huéspedes, con sus datos. Ver SQL_VIGENTES. */
+	public LinkedList<Reserva> getVigentes(LocalDate hoy) throws SQLException {
+		LinkedList<Reserva> lista = new LinkedList<>();
+
+		Connection conn = conexion(); // si no hay conexión lanza SQLException (y no hay nada que liberar)
+		try {
+			try (PreparedStatement stmt = conn.prepareStatement(SQL_VIGENTES)) {
+				stmt.setDate(1, Date.valueOf(hoy));
+				try (ResultSet rs = stmt.executeQuery()) {
+					while (rs.next()) {
+						Reserva r = mapReserva(rs);
+						// mapReserva solo carga el id del huésped: acá se completan sus datos
+						Persona huesped = r.getPersona();
+						huesped.setDni(rs.getInt("dniHuesped"));
+						huesped.setNombre(rs.getString("nombreHuesped"));
+						huesped.setApellido(rs.getString("apellidoHuesped"));
+						huesped.setEmail(rs.getString("emailHuesped"));
+						lista.add(r);
+					}
+				}
+			}
+		} finally {
+			DbConnector.getInstancia().releaseConn();
+		}
+		return lista;
 	}
 
 	/**

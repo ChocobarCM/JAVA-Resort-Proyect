@@ -19,14 +19,21 @@
     }
 %>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Reservar</title>
+    <title>Reservar - Resort Grand Line</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="<%= request.getContextPath() %>/css/onepiece.css" rel="stylesheet">
 </head>
-<body class="bg-light">
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-op">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-op-gold" href="<%= request.getContextPath() %>/index.jsp">RESORT GRAND LINE</a>
+    </div>
+</nav>
 
 <%
     String error = (String) request.getAttribute("error");
@@ -45,10 +52,10 @@
 <div class="container py-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 class="text-primary fw-bold mb-0">Reservar</h2>
-            <p class="text-muted mb-0">Elija sus fechas y vea las habitaciones disponibles</p>
+            <h2 class="fw-bold mb-0">Reservar</h2>
+            <p class="text-op-muted mb-0">Elija sus fechas y vea las habitaciones disponibles</p>
         </div>
-        <a href="index.jsp" class="btn btn-outline-secondary">Volver al Menú</a>
+        <a href="<%= request.getContextPath() %>/index.jsp" class="btn btn-outline-op">Volver al Menú</a>
     </div>
 
     <% if (creada != null) { %>
@@ -69,30 +76,33 @@
     <% } %>
 
     <!-- Búsqueda por fechas -->
-    <div class="card shadow-sm border-0 mb-4">
+    <div class="card card-op-static mb-4">
+        <div class="card-header py-3">
+            <h5 class="card-title mb-0">Buscar disponibilidad</h5>
+        </div>
         <div class="card-body p-4">
             <form action="ReservaServlet" method="GET" class="row g-3 align-items-end">
                 <input type="hidden" name="action" value="buscar">
                 <div class="col-md-4">
                     <label class="form-label fw-semibold" for="entrada">Fecha de entrada</label>
-                    <input type="date" class="form-control" id="entrada" name="entrada" required
+                    <input type="date" class="form-control form-control-op" id="entrada" name="entrada" required
                            min="<%= hoy %>" value="<%= esc(entradaTxt) %>">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label fw-semibold" for="salida">Fecha de salida</label>
-                    <input type="date" class="form-control" id="salida" name="salida" required
+                    <input type="date" class="form-control form-control-op" id="salida" name="salida" required
                            min="<%= hoy %>" value="<%= esc(salidaTxt) %>">
                 </div>
                 <div class="col-md-4">
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Buscar disponibilidad</button>
+                    <button type="submit" class="btn btn-op-gold w-100 py-2">Buscar disponibilidad</button>
                 </div>
             </form>
         </div>
     </div>
 
     <% if (disponibles != null) { %>
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-dark text-white py-3">
+        <div class="card card-op-static">
+            <div class="card-header py-3">
                 <h5 class="card-title mb-0">
                     Habitaciones disponibles del <%= entrada.format(FECHA) %> al <%= salida.format(FECHA) %>
                     (<%= noches %> <%= noches == 1 ? "noche" : "noches" %>)
@@ -100,13 +110,13 @@
             </div>
             <div class="card-body p-0">
                 <% if (disponibles.isEmpty()) { %>
-                    <div class="text-center text-muted py-4">
+                    <div class="text-center text-op-muted py-4">
                         No hay habitaciones disponibles para esas fechas. Pruebe con otras fechas.
                     </div>
                 <% } else { %>
                     <div class="table-responsive">
-                        <table class="table table-striped table-hover mb-0 align-middle">
-                            <thead class="table-secondary">
+                        <table class="table table-op table-striped table-hover mb-0 align-middle">
+                            <thead>
                                 <tr>
                                     <th>Fotos</th>
                                     <th>Habitación</th>
@@ -126,7 +136,7 @@
                                     <tr>
                                         <td style="min-width: 150px;">
                                             <% if (hab.getImagenes().isEmpty()) { %>
-                                                <span class="small text-muted">Sin fotos</span>
+                                                <span class="small text-op-muted">Sin fotos</span>
                                             <% } else { %>
                                                 <div class="d-flex flex-wrap gap-1">
                                                     <% for (ImagenHabitacion im : hab.getImagenes()) { %>
@@ -139,19 +149,19 @@
                                                 </div>
                                             <% } %>
                                         </td>
-                                        <td class="fw-bold"><%= esc(hab.getNum()) %></td>
+                                        <td class="fw-bold text-op-gold"><%= esc(hab.getNum()) %></td>
                                         <td><%= hab.getPiso() %></td>
                                         <td>
                                             <%= esc(th.getNomb()) %>
                                             <% if (th.getDescripcion() != null && !th.getDescripcion().isEmpty()) { %>
-                                                <div class="small text-muted"><%= esc(th.getDescripcion()) %></div>
+                                                <div class="small text-op-muted"><%= esc(th.getDescripcion()) %></div>
                                             <% } %>
                                         </td>
                                         <td><%= th.getCapacidad() %> pax</td>
                                         <td><%= money(th.getPrecioNoche()) %></td>
                                         <td class="fw-semibold"><%= money(th.getPrecioNoche() * noches) %></td>
                                         <td class="text-end">
-                                            <a class="btn btn-sm btn-success"
+                                            <a class="btn btn-sm btn-op-gold"
                                                href="ReservaServlet?action=confirmar&idHab=<%= hab.getIdHab() %>&entrada=<%= entrada %>&salida=<%= salida %>">Reservar</a>
                                         </td>
                                     </tr>

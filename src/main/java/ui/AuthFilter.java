@@ -18,7 +18,7 @@ import entities.Usuario;
 /**
  * Se ejecuta antes de cada request y decide si el usuario puede pasar.
  *
- *  1) Rutas públicas        -> pasa cualquiera (inicio, login, estáticos).
+ *  1) Rutas públicas        -> pasa cualquiera (inicio, login y recursos estáticos: css, js, img...).
  *  2) Sin sesión iniciada   -> redirige al login (autenticación).
  *  3) Rutas solo ADMIN      -> si el rol no es ADMIN, responde 403 (autorización).
  *  4) Cualquier otra ruta   -> pasa si hay sesión iniciada.
@@ -29,13 +29,19 @@ public class AuthFilter implements Filter {
 	public static final String ROL_ADMIN = "ADMIN";
 
 	// Rutas accesibles sin iniciar sesión
-	private static final Set<String> PUBLICAS = Set.of("", "/", "/index.jsp", "/LoginServlet", "/RegisterServlet");
+	private static final Set<String> PUBLICAS = Set.of("", "/", "/index.jsp", "/LoginServlet", "/RegisterServlet", "/favicon.ico");
+
+	// Recursos estáticos del sitio (hojas de estilo, scripts, imágenes).
+	// El inicio, el login y el registro los piden ANTES de que exista una sesión: si el filtro los
+	// redirigiera al login, el navegador recibiría HTML en lugar del CSS y la página saldría sin estilos.
+	private static final String[] PREFIJOS_ESTATICOS = { "/css/", "/js/", "/img/", "/images/", "/fonts/" };
 
 	// Servlets de ABMC: solo el administrador. Al crear un servlet nuevo, se agrega acá.
 	private static final Set<String> SOLO_ADMIN = Set.of(
 			"/PersonaServlet",
 			"/HabitacionServlet",
-			"/TipoHabitacionServlet"
+			"/TipoHabitacionServlet",
+			"/AdminReservasServlet"
 			// "/ServicioServlet", ...
 	);
 
@@ -48,7 +54,7 @@ public class AuthFilter implements Filter {
 
 		String path = request.getServletPath();
 
-		if (PUBLICAS.contains(path)) {
+		if (PUBLICAS.contains(path) || esRecursoEstatico(path)) {
 			chain.doFilter(req, res);
 			return;
 		}
@@ -67,5 +73,14 @@ public class AuthFilter implements Filter {
 		}
 
 		chain.doFilter(req, res);
+	}
+
+	private static boolean esRecursoEstatico(String path) {
+		for (String prefijo : PREFIJOS_ESTATICOS) {
+			if (path.startsWith(prefijo)) {
+				return true;
+			}
+		}
+		return false;
 	}
 }
