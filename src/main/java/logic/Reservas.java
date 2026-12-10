@@ -187,6 +187,21 @@ public class Reservas {
 		return estadoVisible(r, LocalDate.now());
 	}
 
+	// ---------------------------- Vista del administrador ----------------------------
+
+	/**
+	 * Reservas confirmadas que todavía no terminaron (próximas y en curso) de todos los huéspedes,
+	 * la que entra primero arriba. Para mostrarle al cliente el estado de cada una: estadoVisible().
+	 */
+	public LinkedList<Reserva> listarProximas() throws ReservaException {
+		try {
+			return dr.getVigentes(LocalDate.now());
+		} catch (SQLException e) {
+			e.printStackTrace();
+			throw new ReservaException("No se pudieron consultar las reservas. Intente nuevamente más tarde.");
+		}
+	}
+
 	// ------------------------------------------------------------------
 
 	private static final String MSG_NO_DISPONIBLE =
